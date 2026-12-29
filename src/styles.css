@@ -6,7 +6,6 @@
   --muted: #a7b0d6;
   --hero: #14602f;
   --accent: #b6ff2e;
-  --accent2: #24d6ff;
   font: 17px/1.55 system-ui, sans-serif;
   color: var(--ink);
   background: var(--bg);
@@ -20,10 +19,9 @@ a { color: inherit; }
 ul { list-style: none; padding: 0; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-/* Hai quầng sáng trôi chậm phía sau, như đèn sân. */
+/* Một màu nhấn duy nhất (--accent); quầng sáng trôi chậm như đèn sân. */
 body::before { content: ''; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
-  background: radial-gradient(38% 30% at 18% 22%, color-mix(in srgb, var(--accent2) 28%, transparent), transparent),
-    radial-gradient(34% 30% at 82% 68%, color-mix(in srgb, var(--accent) 20%, transparent), transparent);
+  background: radial-gradient(38% 30% at 20% 24%, color-mix(in srgb, var(--accent) 14%, transparent), transparent);
   animation: drift 14s ease-in-out infinite alternate; }
 @keyframes drift { to { transform: translate(8%, -6%) scale(1.12); } }
 
@@ -33,10 +31,11 @@ body::before { content: ''; position: fixed; inset: -20%; z-index: -1; pointer-e
 @keyframes pulse { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 80%, transparent); } to { box-shadow: 0 0 0 14px transparent; } }
 nav a { padding: 10px 14px; border-radius: 999px; text-decoration: none; font-weight: 600; }
 .site-header nav { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+.theme-picker { font: 600 0.9rem system-ui, sans-serif; padding: 9px 12px; border: 0; border-radius: 999px; background: var(--card); color: var(--ink); cursor: pointer; }
 nav a:hover { background: rgb(255 255 255 / 0.1); }
 nav a[aria-current] { background: var(--accent); color: #0a0d1a; }
 
-main { max-width: 1000px; margin: 0 auto; padding: 32px 20px 64px; min-height: 70vh; }
+main { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; min-height: 70vh; }
 .page-title { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: clamp(2.4rem, 8vw, 4.5rem); }
 .icon3d { flex: none; display: inline-block; vertical-align: middle; }
 
@@ -75,12 +74,11 @@ tbody tr { background: var(--card); }
 @media (max-width: 480px) { table { font-size: 0.85rem; } }
 
 .match, .groups li { transition: box-shadow 0.2s, translate 0.2s; }
-.match:hover, .groups li:hover { translate: 0 -3px; box-shadow: 0 8px 24px color-mix(in srgb, var(--accent2) 35%, transparent); }
+.match:hover, .groups li:hover { translate: 0 -3px; box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 35%, transparent); }
 .action, nav a { transition: background-color 0.2s, color 0.2s, scale 0.15s; }
 .action:active, nav a:active { scale: 0.96; }
 
 footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 24px 20px; background: rgb(0 0 0 / 0.45); }
-footer select { font: inherit; }
 footer button { font: inherit; background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; }
 .falling { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
 
@@ -95,12 +93,33 @@ html:has(.intro) { overflow: hidden; }
 .kicked .call, .kicked .greeting, .kicked .skip { animation: fade 0.3s 0.6s forwards; }
 @keyframes fade { to { opacity: 0; } }
 
+button:disabled { opacity: 0.45; cursor: default; }
+.action:disabled::after { display: none; }
+.hint { color: var(--muted); margin-top: 8px; }
+.drum { display: flex; flex-direction: column; align-items: center; margin: 16px 0; }
+.drum .action { margin-top: 8px; }
+.drum.spinning canvas { animation: spin 0.45s linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+.pool, .zone ul { display: flex; flex-wrap: wrap; gap: 10px; }
+.pool { justify-content: center; min-height: 58px; }
+.zone ul { flex-direction: column; }
+.draw-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 20px; }
+.zone { padding: 16px; border: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 22px; min-height: 270px; }
+.zone h2 { margin: 0 0 12px; }
+.zone p { margin-top: 10px; color: var(--muted); text-align: center; }
+.team-card { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 18px; border-radius: 14px; background: var(--card); font-weight: 700; cursor: grab; touch-action: none; user-select: none; }
+.team-card span { flex: 1; }
+.team-card button { width: 36px; height: 36px; border: 0; border-radius: 10px; background: rgb(255 255 255 / 0.1); color: inherit; font-weight: 700; cursor: pointer; }
+.team-card button:hover:enabled { background: var(--accent); color: #0a0d1a; }
+.draw-actions { display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; gap: 16px; }
+.plain { font: inherit; background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; }
+
 @media (max-width: 560px) {
   .hero { background-position: 75% bottom; padding-bottom: 170px; }
   .hero-icon canvas { width: 140px !important; height: 140px !important; }
-  .site-header { gap: 8px; padding: 8px 12px; flex-wrap: nowrap; }
+  .site-header { gap: 8px; padding: 8px 12px; justify-content: space-between; }
   .brand { flex: none; width: 44px; height: 44px; }
-  .site-header nav { flex: 1; flex-wrap: nowrap; justify-content: space-between; gap: 0; }
+  .site-header nav { order: 3; width: 100%; flex-wrap: nowrap; justify-content: space-between; gap: 0; margin: 0; }
   .site-header nav a { padding: 8px 7px; font-size: 0.8rem; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

@@ -1,20 +1,12 @@
 import '@fontsource/barlow-condensed/700.css'
+import { useEffect, useState } from 'react'
 import './rules.css'
 import Icon3D from './Icon3D.jsx'
 import Reveal from './Reveal.jsx'
 import { intro, articles } from './rules.js'
 
-// Mỗi điều một icon và một màu, theo đúng thứ tự trong rules.js.
-const looks = [
-  ['flag', '#b6ff2e'],
-  ['shield', '#a98bff'],
-  ['trophy', '#ffc62e'],
-  ['ball', '#24d6ff'],
-  ['cards', '#ff4d67'],
-  ['jersey', '#2ee6a8'],
-  ['whistle', '#ff6bb0'],
-  ['shield', '#ff9f45'],
-]
+// Icon của từng điều, theo đúng thứ tự trong rules.js.
+const looks = ['flag', 'shield', 'trophy', 'ball', 'cards', 'jersey', 'whistle', 'shield']
 
 const facts = [
   ['5', 'người mỗi đội trên sân'],
@@ -32,6 +24,21 @@ function Line({ text }) {
 }
 
 export default function Rules() {
+  const [active, setActive] = useState(0)
+  // Tô sáng điều đang đọc: điều nào chạm dải giữa màn hình thì chọn.
+  useEffect(() => {
+    const watcher = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(Number(e.target.id.slice(5)) - 1)),
+      { rootMargin: '-30% 0px -65% 0px' },
+    )
+    document.querySelectorAll('.chapter').forEach((el) => watcher.observe(el))
+    return () => watcher.disconnect()
+  }, [])
+  // Màn hẹp: kéo dải mục lục theo điều đang đọc.
+  useEffect(() => {
+    const current = document.querySelector('.toc [aria-current]')
+    current?.parentElement.scrollTo({ left: current.offsetLeft - 8, behavior: 'smooth' })
+  }, [active])
   const jump = (i) => document.getElementById(`dieu-${i + 1}`).scrollIntoView({ behavior: 'smooth' })
   return (
     <div className="rulebook">
@@ -53,16 +60,20 @@ export default function Rules() {
         ))}
       </div>
 
-      <nav className="chips" aria-label="Mục lục nội quy">
+      <div className="rule-body">
+      <nav className="toc" aria-label="Mục lục nội quy">
         {articles.map((a, i) => (
-          <button key={a.title} style={{ '--tone': looks[i][1] }} onClick={() => jump(i)}>{a.title}</button>
+          <button key={a.title} aria-current={i === active || undefined} onClick={() => jump(i)}>
+            <b>{i + 1}</b>{a.title}
+          </button>
         ))}
       </nav>
+      <div>
 
       {articles.map(({ title, note, items, table }, i) => (
-        <Reveal as="section" key={title} id={`dieu-${i + 1}`} className="chapter" style={{ '--tone': looks[i][1] }}>
+        <Reveal as="section" key={title} id={`dieu-${i + 1}`} className="chapter">
           <div className="chapter-head">
-            <Icon3D name={looks[i][0]} size={96} />
+            <Icon3D name={looks[i]} size={96} />
             <h2><small>Điều {i + 1}</small>{title}</h2>
           </div>
           {note && <p className="note">{note}</p>}
@@ -82,6 +93,8 @@ export default function Rules() {
           <ul>{items.map((text) => <li key={text}><Line text={text} /></li>)}</ul>
         </Reveal>
       ))}
+      </div>
+      </div>
 
       <p className="source">Tham khảo: Luật Futsal FIFA 2025/26; UEFA – Futsal rules: a quick guide; điều lệ các giải bóng đá phong trào sân 5 người.</p>
       <div className="sign">

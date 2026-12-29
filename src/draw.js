@@ -1,0 +1,46 @@
+export const SIZE = 3 // số đội mỗi bảng
+
+export const emptyDraw = (teams) => ({ A: [], B: [], pool: [...teams] })
+
+// Chuyển một đội sang 'A', 'B' hoặc 'pool'. Bảng đầy hoặc đội lạ: giữ nguyên.
+export function move(state, team, to) {
+  const known = [...state.A, ...state.B, ...state.pool].includes(team)
+  if (!known || state[to].includes(team) || (to !== 'pool' && state[to].length >= SIZE)) return state
+  const next = { A: [], B: [], pool: [] }
+  for (const key of ['A', 'B', 'pool']) next[key] = state[key].filter((t) => t !== team)
+  next[to].push(team)
+  return next
+}
+
+export function drawNext(state, random = Math.random) {
+  if (!state.pool.length) return state
+  const to = state.A.length <= state.B.length && state.A.length < SIZE ? 'A' : 'B'
+  return move(state, state.pool[Math.floor(random() * state.pool.length)], to)
+}
+
+export function restore(saved, teams) {
+  try {
+    const s = JSON.parse(saved)
+    const all = [...s.A, ...s.B, ...s.pool]
+    const same = all.length === teams.length && teams.every((t) => all.includes(t))
+    if (same && s.A.length <= SIZE && s.B.length <= SIZE) return s
+  } catch {
+    // chưa lưu gì hoặc lưu hỏng
+  }
+  return emptyDraw(teams)
+}
+
+// Vòng tròn 1 lượt, xen kẽ bảng A và B.
+export function schedule(groups) {
+  return [[0, 1], [1, 2], [2, 0]].flatMap(([h, a]) =>
+    Object.entries(groups).map(([group, teams]) => ({ group, home: teams[h], away: teams[a] })),
+  )
+}
+
+export function toData({ A, B }) {
+  const q = (v) => JSON.stringify(v)
+  const lines = schedule({ A, B }).map(
+    (m) => `  { group: ${q(m.group)}, home: ${q(m.home)}, away: ${q(m.away)}, score: null, cards: [0, 0] },`,
+  )
+  return `export const groups = {\n  A: ${q(A)},\n  B: ${q(B)},\n}\n\nexport const groupMatches = [\n${lines.join('\n')}\n]\n`
+}

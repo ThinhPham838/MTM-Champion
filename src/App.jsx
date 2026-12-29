@@ -5,6 +5,7 @@ import { themes, themeFor } from './themes.js'
 import { groups, groupMatches, knockout, season } from './data.js'
 import { standings, bracket } from './standings.js'
 import Rules from './Rules.jsx'
+import Draw from './Draw.jsx'
 import Icon3D from './Icon3D.jsx'
 
 // three.js nặng, chỉ tải khi cần chiếu màn giao bóng.
@@ -12,7 +13,7 @@ const Intro = lazy(() => import('./Intro.jsx'))
 const Falling = lazy(() => import('./Falling.jsx'))
 const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-const pages = { '': 'Trang chủ', lich: 'Lịch và kết quả', 'xep-hang': 'Xếp hạng', 'noi-quy': 'Nội quy' }
+const pages = { '': 'Trang chủ', lich: 'Lịch và kết quả', 'xep-hang': 'Xếp hạng', 'noi-quy': 'Nội quy', 'boc-tham': 'Bốc thăm' }
 
 const subscribe = (fn) => {
   window.addEventListener('hashchange', fn)
@@ -105,7 +106,7 @@ function Table() {
   )
 }
 
-const views = { '': Home, lich: Schedule, 'xep-hang': Table, 'noi-quy': Rules }
+const views = { '': Home, lich: Schedule, 'xep-hang': Table, 'noi-quy': Rules, 'boc-tham': Draw }
 
 export default function App() {
   const page = usePage()
@@ -119,7 +120,7 @@ export default function App() {
   const theme = themes[themeKey]
   useEffect(() => {
     const { style } = document.documentElement
-    for (const key of ['hero', 'accent', 'accent2', 'bg', 'card']) style.setProperty(`--${key}`, theme[key])
+    for (const key of ['hero', 'accent', 'bg', 'card']) style.setProperty(`--${key}`, theme[key])
   }, [theme])
   const done = useCallback(() => {
     sessionStorage.setItem('intro', '1')
@@ -140,6 +141,9 @@ export default function App() {
             <a key={path} href={`#/${path}`} aria-current={path === page ? 'page' : undefined}>{name}</a>
           ))}
         </nav>
+        <select className="theme-picker" aria-label="Chủ đề" value={themeKey} onChange={(e) => setThemeKey(e.target.value)}>
+          {Object.entries(themes).map(([key, t]) => <option key={key} value={key}>{t.name}</option>)}
+        </select>
       </header>
       <main inert={intro}>
         <motion.div key={page} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
@@ -148,12 +152,6 @@ export default function App() {
       </main>
       <footer inert={intro}>
         <span>Fair play, đoàn kết, thể thao</span>
-        <label>
-          Chủ đề{' '}
-          <select value={themeKey} onChange={(e) => setThemeKey(e.target.value)}>
-            {Object.entries(themes).map(([key, t]) => <option key={key} value={key}>{t.name}</option>)}
-          </select>
-        </label>
         <button onClick={() => { location.hash = '/'; setIntro(true) }}>Xem lại giao bóng</button>
       </footer>
       {!intro && !still && theme.falling && (

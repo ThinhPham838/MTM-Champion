@@ -6,6 +6,7 @@ const SIZE = 256
 const icons = new Set()
 let renderer, scene, camera
 const models = {}
+let accent
 
 const mat = (color, extra) => new THREE.MeshStandardMaterial({ color, roughness: 0.3, metalness: 0.25, ...extra })
 const mesh = (geometry, material, x = 0, y = 0, z = 0) => {
@@ -20,9 +21,12 @@ const extrude = (points, depth) => {
   return new THREE.ExtrudeGeometry(shape, bevel).translate(0, 0, -depth / 2)
 }
 
+// Vật liệu dùng màu nhấn của chủ đề; màu được cập nhật khi vẽ.
+const tint = (extra) => (accent ??= mat('#b6ff2e', extra))
+
 const builders = {
   trophy() {
-    const gold = mat('#ffc62e', { metalness: 0.75, roughness: 0.22 })
+    const gold = tint()
     const cup = [[0, 0.02], [0.28, 0.06], [0.6, 0.45], [0.68, 1.05], [0.62, 1.07], [0.52, 0.55], [0, 0.3]]
     const handle = (side) => mesh(new THREE.TorusGeometry(0.28, 0.07, 12, 32), gold, side * 0.68, 0.68)
     return group(
@@ -30,7 +34,7 @@ const builders = {
       handle(1),
       handle(-1),
       mesh(new THREE.CylinderGeometry(0.1, 0.16, 0.45, 24), gold, 0, -0.18),
-      mesh(new THREE.CylinderGeometry(0.42, 0.52, 0.34, 32), mat('#3b1d6e'), 0, -0.56),
+      mesh(new THREE.CylinderGeometry(0.42, 0.52, 0.34, 32), mat('#151a2e'), 0, -0.56),
     ).translateY(-0.18)
   },
   ball() {
@@ -51,7 +55,7 @@ const builders = {
     return g
   },
   whistle() {
-    const body = mat('#ff3d71')
+    const body = tint()
     const barrel = mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.55, 40), body, -0.25, -0.1)
     barrel.rotation.x = Math.PI / 2
     return group(
@@ -71,7 +75,7 @@ const builders = {
   },
   jersey() {
     const shirt = extrude([[-0.55, -0.9], [0.55, -0.9], [0.55, 0.25], [0.85, 0.05], [1.1, 0.5], [0.6, 0.9], [0.25, 0.9], [0, 0.7], [-0.25, 0.9], [-0.6, 0.9], [-1.1, 0.5], [-0.85, 0.05], [-0.55, 0.25]], 0.22)
-    return group(mesh(shirt, mat('#24d6ff')), mesh(new THREE.BoxGeometry(0.16, 0.7, 0.42), mat('#ffffff'), 0, -0.15))
+    return group(mesh(shirt, tint()), mesh(new THREE.BoxGeometry(0.16, 0.7, 0.42), mat('#ffffff'), 0, -0.15))
   },
   shield() {
     const shape = extrude([[0, -1], [0.75, -0.45], [0.85, 0.75], [0, 1], [-0.85, 0.75], [-0.75, -0.45]], 0.24)
@@ -80,14 +84,14 @@ const builders = {
       const r = i % 2 ? 0.18 : 0.42
       return [Math.cos(a) * r, Math.sin(a) * r]
     })
-    return group(mesh(shape, mat('#7c4dff')), mesh(extrude(star, 0.42), mat('#ffd400', { metalness: 0.6 })))
+    return group(mesh(shape, mat('#e8ecf5')), mesh(extrude(star, 0.42), tint()))
   },
   flag() {
-    const cloth = mesh(extrude([[0, 0], [1.2, 0.3], [0, 0.75]], 0.08), mat('#b6ff2e'), -0.45, 0.2)
+    const cloth = mesh(extrude([[0, 0], [1.2, 0.3], [0, 0.75]], 0.08), tint(), -0.45, 0.2)
     return group(
       cloth,
       mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.1, 16), mat('#e8ecf5', { metalness: 0.7 }), -0.52, -0.05),
-      mesh(new THREE.SphereGeometry(0.14, 24, 16), mat('#ffd400'), -0.52, 1.05),
+      mesh(new THREE.SphereGeometry(0.14, 24, 16), tint(), -0.52, 1.05),
     )
   },
 }
@@ -97,6 +101,7 @@ function draw(icon, t) {
   model.rotation.set(0.22 + Math.sin(t * 1.3 + icon.phase) * 0.12, icon.name === 'ball' ? t : Math.sin(t * 1.1 + icon.phase) * 0.8, 0)
   const rest = model.userData.y ??= model.position.y
   model.position.y = rest + Math.sin(t * 2 + icon.phase) * 0.08
+  accent?.color.set(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#b6ff2e')
   scene.add(model)
   renderer.render(scene, camera)
   scene.remove(model)
@@ -111,11 +116,13 @@ function setup() {
   scene = new THREE.Scene()
   const key = new THREE.DirectionalLight('#ffffff', 2.6)
   key.position.set(2, 3, 4)
-  const rim = new THREE.DirectionalLight('#7ad7ff', 2)
+  const rim = new THREE.DirectionalLight('#ffffff', 1.2)
   rim.position.set(-4, 1, -2)
-  scene.add(new THREE.HemisphereLight('#ffffff', '#3a2a66', 1.6), key, rim)
+  scene.add(new THREE.HemisphereLight('#ffffff', '#2a2f45', 1.6), key, rim)
   camera = new THREE.PerspectiveCamera(32, 1, 0.1, 20)
   camera.position.z = 4.6
+  // Đổi chủ đề thì vẽ lại, kể cả khi đã tắt chuyển động.
+  new MutationObserver(() => icons.forEach((i) => draw(i, 0))).observe(document.documentElement, { attributeFilter: ['style'] })
 }
 
 // Gắn một icon vào canvas; trả về hàm gỡ.
