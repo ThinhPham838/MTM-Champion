@@ -1,0 +1,11 @@
+# MTM-Champion
+
+Web giải bóng đá 6 đội của Mấy Thằng Mình FC (React + Vite).
+
+```
+npm install
+npm run dev
+npm test
+```
+
+Sửa tỷ số, lịch và chủ đề trong `src/data.js`. Sửa nội quy trong `src/rules.js`.

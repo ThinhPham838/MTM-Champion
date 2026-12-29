@@ -1,0 +1,51 @@
+.paper { --gold: #b58a3c; position: relative; max-width: 760px; margin: 0 auto; padding: 56px clamp(22px, 7vw, 64px); background: #fdf8ec; color: #2b2118; font-family: Lora, Georgia, serif; text-align: center; box-shadow: 0 12px 40px rgb(0 0 0 / 0.18); border: 3px solid var(--gold); outline: 1px solid var(--gold); outline-offset: -11px; }
+.paper h1, .paper h2 { font-family: Lora, Georgia, serif; }
+.corner { position: absolute; top: 12px; width: clamp(76px, 18vw, 150px); fill: var(--hero); stroke: var(--gold); stroke-width: 2; }
+.corner path { fill: none; }
+.corner .heart { fill: var(--gold); stroke: none; }
+.corner.left { left: 12px; }
+.corner.right { right: 12px; transform: scaleX(-1); }
+.seal { width: 88px; height: 88px; border-radius: 50%; margin: 0 auto 14px; display: block; }
+.org, .lead { font-size: 0.95rem; }
+.org { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+.paper h1 { color: var(--hero); text-transform: uppercase; font-size: clamp(2.6rem, 9vw, 4rem); margin-top: 8px; }
+.sub { color: var(--gold); font-size: 1.35rem; font-weight: 700; }
+.lead { font-style: italic; margin-top: 8px; }
+.intro-text { margin-top: 24px; text-align: justify; text-align-last: center; }
+/* Dấu ngăn giữa các điều: hai vạch vàng và một hình thoi. */
+.paper section::before { content: '◆'; display: flex; align-items: center; justify-content: center; gap: 14px; margin: 32px 0 20px; color: var(--gold); background: linear-gradient(var(--gold), var(--gold)) left / calc(50% - 20px) 1px no-repeat, linear-gradient(var(--gold), var(--gold)) right / calc(50% - 20px) 1px no-repeat; }
+.paper h2 { margin: 0 0 16px; font-size: 1.35rem; color: var(--hero); }
+.paper h2 span { display: block; font-size: 0.95rem; color: var(--gold); text-transform: uppercase; letter-spacing: 0.12em; }
+.note { font-style: italic; margin-bottom: 12px; }
+.paper ol { text-align: left; padding-left: 1.4em; }
+.paper li { margin-bottom: 8px; }
+.paper li::marker { color: var(--hero); font-weight: 700; }
+.paper table.cards { margin-bottom: 16px; font-size: 0.9rem; text-align: left; }
+.paper .cards th, .paper .cards td { border: 1px solid #dcc58f; padding: 10px; text-align: left; vertical-align: top; }
+.paper .cards thead th { background: var(--hero); color: #fff; }
+.paper .cards tbody tr { background: transparent; }
+.source { margin-top: 32px; font-size: 0.85rem; font-style: italic; }
+.sign { display: flex; flex-direction: column; align-items: center; margin: 32px 0 96px auto; width: fit-content; }
+.print { font: inherit; font-weight: 700; padding: 12px 28px; border: 0; border-radius: 999px; background: var(--hero); color: #fff; cursor: pointer; }
+
+@media (max-width: 560px) {
+  .paper { padding-top: 72px; }
+  .paper .cards thead { display: none; }
+  .paper .cards tr, .paper .cards th, .paper .cards td { display: block; }
+  .paper .cards tr { margin-bottom: 12px; }
+  .paper .cards th { background: #f3e6c4; }
+  .paper .cards td::before { content: attr(data-label) ': '; font-weight: 700; }
+}
+@media print {
+  header, footer, .print { display: none !important; }
+  main { padding: 0; max-width: none; }
+  .paper { box-shadow: none; }
+  .paper h2, .paper tr, .paper li, .sign { break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* Khi in: hiện đủ mọi điều, kể cả phần chưa cuộn tới. */
+@media print {
+  .paper, .paper section { opacity: 1 !important; transform: none !important; }
+  .falling { display: none !important; }
+}
