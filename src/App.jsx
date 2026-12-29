@@ -1,10 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { AnimatePresence, motion, MotionConfig } from 'motion/react'
+import { motion, MotionConfig } from 'motion/react'
 import Reveal from './Reveal.jsx'
 import { themes, themeFor } from './themes.js'
 import { groups, groupMatches, knockout, season } from './data.js'
 import { standings, bracket } from './standings.js'
 import Rules from './Rules.jsx'
+import Icon3D from './Icon3D.jsx'
 
 // three.js nặng, chỉ tải khi cần chiếu màn giao bóng.
 const Intro = lazy(() => import('./Intro.jsx'))
@@ -25,17 +26,23 @@ const showIntro = () =>
 function Home({ theme }) {
   return (
     <>
-      <section className="hero" style={{ backgroundImage: `linear-gradient(90deg, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.15)), url(./${theme.photo})` }}>
+      <section className="hero" style={{ backgroundImage: `linear-gradient(90deg, rgb(0 0 0 / 0.75), rgb(0 0 0 / 0.1)), url(./${theme.photo})` }}>
+        <div className="hero-icon"><Icon3D name="trophy" size={220} /></div>
         {theme.greeting && <p className="season">{theme.greeting}</p>}
         <h1>Giải bóng đá 6 đội</h1>
         <p>Mấy Thằng Mình FC tổ chức. Sân cỏ nhân tạo 5 người, đá thứ Ba, Năm, Bảy.</p>
         <p className="facts">10 trận, mỗi trận 2 hiệp × 15 phút</p>
         <a className="action" href="#/lich">Xem lịch thi đấu</a>
       </section>
+      <div className="ticker" aria-hidden="true">
+        <div>
+          {[0, 1].map((n) => Object.values(groups).flat().map((t) => <span key={n + t}>{t}</span>))}
+        </div>
+      </div>
       <section className="groups">
         {Object.entries(groups).map(([g, teams], i) => (
           <Reveal key={g} delay={i * 0.1}>
-            <h2>Bảng {g}</h2>
+            <h2><Icon3D name={i ? 'jersey' : 'shield'} size={56} />Bảng {g}</h2>
             <ul>{teams.map((t) => <li key={t}>{t}</li>)}</ul>
           </Reveal>
         ))}
@@ -61,7 +68,7 @@ function Match({ label, home, away, score, pens }) {
 function Schedule() {
   return (
     <>
-      <h1>Lịch và kết quả</h1>
+      <h1 className="page-title">Lịch và kết quả<Icon3D name="ball" size={96} /></h1>
       <h2>Vòng bảng</h2>
       <ul>{groupMatches.map((m) => <Match key={m.home + m.away} label={`Bảng ${m.group}`} {...m} />)}</ul>
       <h2>Vòng loại trực tiếp</h2>
@@ -75,7 +82,7 @@ const columns = [['played', 'Trận'], ['won', 'Thắng'], ['drawn', 'Hòa'], ['
 function Table() {
   return (
     <>
-      <h1>Bảng xếp hạng</h1>
+      <h1 className="page-title">Bảng xếp hạng<Icon3D name="trophy" size={96} /></h1>
       {Object.entries(groups).map(([g, teams]) => (
         <Reveal as="section" key={g}>
           <h2>Bảng {g}</h2>
@@ -112,8 +119,7 @@ export default function App() {
   const theme = themes[themeKey]
   useEffect(() => {
     const { style } = document.documentElement
-    style.setProperty('--hero', theme.hero)
-    style.setProperty('--accent', theme.accent)
+    for (const key of ['hero', 'accent', 'accent2', 'bg', 'card']) style.setProperty(`--${key}`, theme[key])
   }, [theme])
   const done = useCallback(() => {
     sessionStorage.setItem('intro', '1')
@@ -125,7 +131,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <header inert={intro}>
+      <header className="site-header" inert={intro}>
         <a className="brand" href="#/">
           <img ref={logo} src="./logo.png" alt="MTM FC" style={{ visibility: intro ? 'hidden' : 'visible' }} />
         </a>
@@ -136,17 +142,9 @@ export default function App() {
         </nav>
       </header>
       <main inert={intro}>
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={page}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.25 }}
-          >
-            <View theme={theme} />
-          </motion.div>
-        </AnimatePresence>
+        <motion.div key={page} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
+          <View theme={theme} />
+        </motion.div>
       </main>
       <footer inert={intro}>
         <span>Fair play, đoàn kết, thể thao</span>

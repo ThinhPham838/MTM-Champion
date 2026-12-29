@@ -1,67 +1,85 @@
-import '@fontsource/lora/400.css'
-import '@fontsource/lora/400-italic.css'
-import '@fontsource/lora/700.css'
+import '@fontsource/barlow-condensed/700.css'
 import './rules.css'
-import { motion } from 'motion/react'
+import Icon3D from './Icon3D.jsx'
 import Reveal from './Reveal.jsx'
 import { intro, articles } from './rules.js'
 
-// Nhánh hoa góc khung; màu lấy theo chủ đề.
-function Corner({ at }) {
-  const flower = (x, y, r) => (
-    <g transform={`translate(${x} ${y}) scale(${r})`}>
-      {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cy="-9" rx="6.5" ry="9" transform={`rotate(${a})`} />)}
-      <circle r="3.5" className="heart" />
-    </g>
-  )
-  return (
-    <svg className={`corner ${at}`} viewBox="0 0 140 100" aria-hidden="true">
-      <path d="M2 2C40 14 74 22 132 14M28 10C34 34 30 58 14 82M62 18C74 34 84 40 100 44" />
-      {flower(32, 30, 1.2)}
-      {flower(72, 20, 0.85)}
-      {flower(17, 68, 0.75)}
-      {flower(102, 45, 0.6)}
-    </svg>
-  )
+// Mỗi điều một icon và một màu, theo đúng thứ tự trong rules.js.
+const looks = [
+  ['flag', '#b6ff2e'],
+  ['shield', '#a98bff'],
+  ['trophy', '#ffc62e'],
+  ['ball', '#24d6ff'],
+  ['cards', '#ff4d67'],
+  ['jersey', '#2ee6a8'],
+  ['whistle', '#ff6bb0'],
+  ['shield', '#ff9f45'],
+]
+
+const facts = [
+  ['5', 'người mỗi đội trên sân'],
+  ['2×15′', 'mỗi trận, nghỉ 5 phút'],
+  ['0–3', 'xử thua khi vi phạm nặng'],
+  ['6 m', 'chấm phạt đền'],
+]
+
+const tones = ['yellow', 'double', 'red', 'black']
+
+// "Số người: 5 người..." thì in đậm phần tên mục.
+function Line({ text }) {
+  const [, head, rest] = text.match(/^([^:.(]{3,24}): (.*)$/) ?? []
+  return head ? <><strong>{head}</strong> {rest}</> : text
 }
 
 export default function Rules() {
+  const jump = (i) => document.getElementById(`dieu-${i + 1}`).scrollIntoView({ behavior: 'smooth' })
   return (
-    <motion.article
-      className="paper"
-      initial={{ opacity: 0, rotateX: 14, y: 60 }}
-      animate={{ opacity: 1, rotateX: 0, y: 0 }}
-      transition={{ type: 'spring', stiffness: 70, damping: 16 }}
-      style={{ transformPerspective: 1200, transformOrigin: 'top' }}
-    >
-      <Corner at="left" />
-      <Corner at="right" />
-      <img className="seal" src="./logo.png" alt="Logo MTM FC" />
-      <p className="org">Đội bóng Mấy Thằng Mình FC</p>
-      <h1>Nội quy</h1>
-      <p className="sub">Giải bóng đá 6 đội</p>
-      <p className="lead">Luật futsal FIFA · Sân cỏ nhân tạo 5 người · Thi đấu thứ Ba, Năm, Bảy</p>
-      <p className="intro-text">{intro}</p>
+    <div className="rulebook">
+      <header className="rule-hero">
+        <div>
+          <h1>Luật chơi</h1>
+          <p>Nội quy giải bóng đá 6 đội của Mấy Thằng Mình FC. Luật futsal FIFA, sân cỏ nhân tạo 5 người, thi đấu thứ Ba, Năm, Bảy.</p>
+          <p className="fine">{intro}</p>
+        </div>
+        <Icon3D name="whistle" size={210} />
+      </header>
+
+      <div className="facts-grid">
+        {facts.map(([big, small], i) => (
+          <Reveal key={big} delay={i * 0.08} className="fact">
+            <b>{big}</b>
+            <span>{small}</span>
+          </Reveal>
+        ))}
+      </div>
+
+      <nav className="chips" aria-label="Mục lục nội quy">
+        {articles.map((a, i) => (
+          <button key={a.title} style={{ '--tone': looks[i][1] }} onClick={() => jump(i)}>{a.title}</button>
+        ))}
+      </nav>
 
       {articles.map(({ title, note, items, table }, i) => (
-        <Reveal as="section" key={title}>
-          <h2><span>Điều {i + 1}</span>{title}</h2>
+        <Reveal as="section" key={title} id={`dieu-${i + 1}`} className="chapter" style={{ '--tone': looks[i][1] }}>
+          <div className="chapter-head">
+            <Icon3D name={looks[i][0]} size={96} />
+            <h2><small>Điều {i + 1}</small>{title}</h2>
+          </div>
           {note && <p className="note">{note}</p>}
           {table && (
-            <table className="cards">
-              <thead><tr><th>Vi phạm</th><th>Xử lý trong trận</th><th>Xử lý sau trận</th></tr></thead>
-              <tbody>
-                {table.map(([what, during, after]) => (
-                  <tr key={what}>
-                    <th>{what}</th>
-                    <td data-label="Xử lý trong trận">{during}</td>
-                    <td data-label="Xử lý sau trận">{after}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="penalties">
+              {table.map(([what, during, after], n) => (
+                <div key={what} className={`penalty ${tones[n]}`}>
+                  <h3>{what}</h3>
+                  <dl>
+                    <dt>Xử lý trong trận</dt><dd>{during}</dd>
+                    <dt>Xử lý sau trận</dt><dd>{after}</dd>
+                  </dl>
+                </div>
+              ))}
+            </div>
           )}
-          <ol>{items.map((text) => <li key={text}>{text}</li>)}</ol>
+          <ul>{items.map((text) => <li key={text}><Line text={text} /></li>)}</ul>
         </Reveal>
       ))}
 
@@ -70,7 +88,7 @@ export default function Rules() {
         <strong>Ban tổ chức giải</strong>
         <em>Ký và ghi rõ họ tên</em>
       </div>
-      <button className="print" onClick={() => window.print()}>In hoặc lưu PDF</button>
-    </motion.article>
+      <button className="action" onClick={() => window.print()}>In hoặc lưu PDF</button>
+    </div>
   )
 }

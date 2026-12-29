@@ -1,51 +1,48 @@
-.paper { --gold: #b58a3c; position: relative; max-width: 760px; margin: 0 auto; padding: 56px clamp(22px, 7vw, 64px); background: #fdf8ec; color: #2b2118; font-family: Lora, Georgia, serif; text-align: center; box-shadow: 0 12px 40px rgb(0 0 0 / 0.18); border: 3px solid var(--gold); outline: 1px solid var(--gold); outline-offset: -11px; }
-.paper h1, .paper h2 { font-family: Lora, Georgia, serif; }
-.corner { position: absolute; top: 12px; width: clamp(76px, 18vw, 150px); fill: var(--hero); stroke: var(--gold); stroke-width: 2; }
-.corner path { fill: none; }
-.corner .heart { fill: var(--gold); stroke: none; }
-.corner.left { left: 12px; }
-.corner.right { right: 12px; transform: scaleX(-1); }
-.seal { width: 88px; height: 88px; border-radius: 50%; margin: 0 auto 14px; display: block; }
-.org, .lead { font-size: 0.95rem; }
-.org { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
-.paper h1 { color: var(--hero); text-transform: uppercase; font-size: clamp(2.6rem, 9vw, 4rem); margin-top: 8px; }
-.sub { color: var(--gold); font-size: 1.35rem; font-weight: 700; }
-.lead { font-style: italic; margin-top: 8px; }
-.intro-text { margin-top: 24px; text-align: justify; text-align-last: center; }
-/* Dấu ngăn giữa các điều: hai vạch vàng và một hình thoi. */
-.paper section::before { content: '◆'; display: flex; align-items: center; justify-content: center; gap: 14px; margin: 32px 0 20px; color: var(--gold); background: linear-gradient(var(--gold), var(--gold)) left / calc(50% - 20px) 1px no-repeat, linear-gradient(var(--gold), var(--gold)) right / calc(50% - 20px) 1px no-repeat; }
-.paper h2 { margin: 0 0 16px; font-size: 1.35rem; color: var(--hero); }
-.paper h2 span { display: block; font-size: 0.95rem; color: var(--gold); text-transform: uppercase; letter-spacing: 0.12em; }
-.note { font-style: italic; margin-bottom: 12px; }
-.paper ol { text-align: left; padding-left: 1.4em; }
-.paper li { margin-bottom: 8px; }
-.paper li::marker { color: var(--hero); font-weight: 700; }
-.paper table.cards { margin-bottom: 16px; font-size: 0.9rem; text-align: left; }
-.paper .cards th, .paper .cards td { border: 1px solid #dcc58f; padding: 10px; text-align: left; vertical-align: top; }
-.paper .cards thead th { background: var(--hero); color: #fff; }
-.paper .cards tbody tr { background: transparent; }
-.source { margin-top: 32px; font-size: 0.85rem; font-style: italic; }
-.sign { display: flex; flex-direction: column; align-items: center; margin: 32px 0 96px auto; width: fit-content; }
-.print { font: inherit; font-weight: 700; padding: 12px 28px; border: 0; border-radius: 999px; background: var(--hero); color: #fff; cursor: pointer; }
+.rule-hero { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.rule-hero > div { flex: 1 1 320px; }
+.rule-hero p { max-width: 52ch; margin-top: 12px; }
+.fine { color: var(--muted); font-size: 0.95rem; }
+.facts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 32px; }
+.fact { padding: 18px; border-radius: 18px; background: var(--card); }
+.fact b { display: block; font: 700 3rem/1 'Barlow Condensed', sans-serif; color: var(--accent); }
+.fact span { color: var(--muted); font-size: 0.9rem; }
 
-@media (max-width: 560px) {
-  .paper { padding-top: 72px; }
-  .paper .cards thead { display: none; }
-  .paper .cards tr, .paper .cards th, .paper .cards td { display: block; }
-  .paper .cards tr { margin-bottom: 12px; }
-  .paper .cards th { background: #f3e6c4; }
-  .paper .cards td::before { content: attr(data-label) ': '; font-weight: 700; }
+.chips { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; gap: 8px; margin: 32px 0 8px; padding: 10px 0; background: var(--bg); }
+.chips button { flex: none; font: 600 0.9rem system-ui, sans-serif; padding: 9px 16px; border-radius: 999px; border: 0; cursor: pointer; color: var(--tone); background: color-mix(in srgb, var(--tone) 16%, transparent); }
+.chips button:hover { background: var(--tone); color: #0a0d1a; }
+
+.chapter { scroll-margin-top: 120px; margin-top: 28px; padding: clamp(18px, 4vw, 36px); border-radius: 28px; background: linear-gradient(150deg, color-mix(in srgb, var(--tone) 22%, var(--card)), var(--card) 46%); }
+.chapter-head { display: flex; align-items: center; gap: 14px; }
+.chapter h2 { margin: 0; font-size: clamp(1.8rem, 5vw, 2.6rem); }
+.chapter h2 small { display: block; font-size: 1.1rem; color: var(--tone); }
+.note { margin-top: 12px; color: var(--muted); }
+.chapter ul { display: grid; gap: 10px; margin-top: 18px; }
+.chapter li { position: relative; padding: 14px 16px 14px 42px; border-radius: 16px; background: rgb(255 255 255 / 0.06); transition: translate 0.2s, background-color 0.2s; }
+.chapter li::before { content: ''; position: absolute; left: 16px; top: 22px; width: 12px; height: 12px; border-radius: 4px; background: var(--tone); rotate: 45deg; }
+.chapter li:hover { translate: 6px 0; background: rgb(255 255 255 / 0.11); }
+.chapter li strong { color: var(--tone); }
+
+.penalties { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; margin-top: 18px; perspective: 900px; }
+.penalty { padding: 18px; border-radius: 18px; color: #14100a; transition: transform 0.35s; }
+.penalty:hover { transform: rotateY(-8deg) rotateX(6deg) translateY(-6px); }
+.penalty h3 { font: 700 1.5rem/1.2 'Barlow Condensed', sans-serif; }
+.penalty dt { margin-top: 12px; font-weight: 700; font-size: 0.85rem; }
+.penalty dd { margin: 0; }
+.penalty.yellow { background: #ffd93d; }
+.penalty.double { background: linear-gradient(135deg, #ffd93d, #ff8a3d); }
+.penalty.red { background: #ff4d5e; }
+.penalty.black { background: #6b0f2a; color: #fff; }
+.source { margin-top: 32px; color: var(--muted); font-size: 0.9rem; }
+.sign { display: flex; flex-direction: column; align-items: center; width: fit-content; margin: 24px 0 96px auto; }
+
+@media (max-width: 700px) {
+  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .chapter { scroll-margin-top: 72px; }
 }
 @media print {
-  header, footer, .print { display: none !important; }
-  main { padding: 0; max-width: none; }
-  .paper { box-shadow: none; }
-  .paper h2, .paper tr, .paper li, .sign { break-inside: avoid; }
-  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-}
-
-/* Khi in: hiện đủ mọi điều, kể cả phần chưa cuộn tới. */
-@media print {
-  .paper, .paper section { opacity: 1 !important; transform: none !important; }
-  .falling { display: none !important; }
+  :root { --bg: #fff; --card: #fff; --ink: #000; --muted: #333; --accent: #000; }
+  body::before, .site-header, footer, .chips, .action, .falling, .icon3d { display: none !important; }
+  .chapter, .fact, .chapter li, .penalty { background: #fff !important; color: #000 !important; }
+  .chapter, .fact { opacity: 1 !important; transform: none !important; border: 1px solid #999; }
+  .chapter li, .penalty { break-inside: avoid; }
 }

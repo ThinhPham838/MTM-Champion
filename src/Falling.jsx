@@ -18,15 +18,11 @@ export default function Falling({ color }) {
     petal.width = petal.height = 32
     const g = petal.getContext('2d')
     g.fillStyle = '#fff'
-    // Viền tối mỏng để hạt trắng vẫn thấy trên nền sáng.
-    g.strokeStyle = 'rgba(70,100,140,.55)'
-    g.lineWidth = 2
     g.ellipse(16, 16, 13, 10, 0.6, 0, Math.PI * 2)
     g.fill()
-    g.stroke()
     const map = new THREE.CanvasTexture(petal)
 
-    const count = 70
+    const count = 90
     const data = Array.from({ length: count }, () => ({
       x: Math.random(),
       y: Math.random(),
@@ -35,7 +31,7 @@ export default function Falling({ color }) {
     }))
     const geometry = new THREE.BufferGeometry()
     geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3))
-    const material = new THREE.PointsMaterial({ color, map, size: 9 * renderer.getPixelRatio(), sizeAttenuation: false, transparent: true, depthWrite: false })
+    const material = new THREE.PointsMaterial({ color, map, size: 10 * renderer.getPixelRatio(), sizeAttenuation: false, transparent: true, depthWrite: false })
     const scene = new THREE.Scene()
     scene.add(new THREE.Points(geometry, material))
     const camera = new THREE.OrthographicCamera(0, 1, 1, 0, -1, 1)
