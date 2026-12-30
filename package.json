@@ -2,11 +2,9 @@
   "type": "module",
   "dependencies": {
     "@fontsource/barlow-condensed": "^6.0.1",
-    "@fontsource/lora": "^6.0.1",
     "motion": "^15.0.3",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "three": "^0.188.0"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.4.0",

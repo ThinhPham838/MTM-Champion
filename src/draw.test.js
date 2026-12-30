@@ -32,8 +32,9 @@ test('lịch vòng bảng đúng thứ tự đang dùng trong data.js', () => {
 })
 
 test('đoạn chép ra chạy được như data.js', () => {
-  const code = toData({ A: ['1', '3', '5'], B: ['2', '4', "a'6"] }).replaceAll('export const', 'const')
+  const code = toData({ A: ['1', '3', '5'], B: ['2', '4', "a'6"] }, [{ time: '2027-01-12T19:30', venue: 'Sân 1' }]).replaceAll('export const', 'const')
   const out = new Function(`${code}; return { groups, groupMatches }`)()
   assert.equal(out.groupMatches.length, 6)
+  assert.deepEqual([out.groupMatches[0].time, out.groupMatches[0].venue, out.groupMatches[1].time], ['2027-01-12T19:30', 'Sân 1', ''])
   assert.equal(out.groups.B[2], "a'6")
 })

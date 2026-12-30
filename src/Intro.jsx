@@ -1,63 +1,32 @@
-import { useEffect, useRef, useState } from 'react'
-import { createPitch } from './pitch.js'
+import { useEffect, useState } from 'react'
+import { motion } from 'motion/react'
 
-// Còi tổng hợp bằng WebAudio, khỏi cần file âm thanh.
-function whistle() {
-  const ctx = new AudioContext()
-  const t = ctx.currentTime
-  const gain = ctx.createGain()
-  gain.gain.setValueAtTime(0.08, t)
-  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.6)
-  gain.connect(ctx.destination)
-  for (const freq of [2300, 2380]) {
-    const osc = ctx.createOscillator()
-    osc.type = 'square'
-    osc.frequency.value = freq
-    osc.connect(gain)
-    osc.start(t)
-    osc.stop(t + 0.6)
-  }
-  setTimeout(() => ctx.close(), 800)
-}
+const layers = ['./pitch.webp', './tunnel.webp', './cup.webp']
 
-export default function Intro({ theme, targetRef, onDone }) {
-  const [kicked, setKicked] = useState(false)
-  const canvas = useRef(null)
-  const pitch = useRef(null)
+// Đi từ đường hầm ra sân: tường hầm phóng nhanh, sân phía sau phóng chậm (xem .intro trong styles.css).
+export default function Intro({ onDone }) {
+  const [ready, setReady] = useState(false)
 
+  // Đợi đủ ảnh rồi mới chạy; mạng chậm quá 6 giây hoặc lỗi ảnh thì vào thẳng trang.
   useEffect(() => {
-    try {
-      pitch.current = createPitch(canvas.current, { theme, target: targetRef.current, onDone })
-    } catch (error) {
-      console.warn('Không dựng được sân 3D, vào thẳng trang web.', error)
-      onDone()
-      return
-    }
-    return () => pitch.current.dispose()
-  }, [theme, targetRef, onDone])
-
-  // Tự giao bóng; trình duyệt chặn âm thanh tự phát nên còi chỉ kêu khi người xem chạm.
-  useEffect(() => {
-    if (kicked) {
-      pitch.current?.kick()
-      return
-    }
-    const timer = setTimeout(() => setKicked(true), 3000)
-    return () => clearTimeout(timer)
-  }, [kicked])
-
-  const tap = () => {
-    if (kicked) return onDone()
-    whistle()
-    setKicked(true)
-  }
+    let live = true
+    const timer = setTimeout(onDone, 6000)
+    Promise.all(layers.map((src) => Object.assign(new Image(), { src }).decode())).then(
+      () => { clearTimeout(timer); if (live) setReady(true) },
+      () => live && onDone(),
+    )
+    return () => { live = false; clearTimeout(timer) }
+  }, [onDone])
 
   return (
-    <div className={`intro${kicked ? ' kicked' : ''}`} onClick={tap}>
-      <canvas ref={canvas} aria-hidden="true" />
-      <button className="call">{kicked ? 'Tuýt!' : 'Chạm để thổi còi'}</button>
-      {theme.greeting && <p className="greeting">{theme.greeting}</p>}
+    <motion.div className={`intro${ready ? ' ready' : ''}`} exit={{ opacity: 0 }} transition={{ duration: 0.9 }} onClick={onDone}>
+      <img className="far" src={layers[0]} alt="" onAnimationEnd={(e) => e.animationName === 'approach' && onDone()} />
+      <img className="walls" src={layers[1]} alt="" />
+      <div className="presents">
+        <img src="./logo.png" alt="" />
+        <p>Mấy Thằng Mình FC</p>
+      </div>
       <button className="skip" onClick={onDone}>Bỏ qua</button>
-    </div>
+    </motion.div>
   )
 }

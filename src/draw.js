@@ -37,10 +37,11 @@ export function schedule(groups) {
   )
 }
 
-export function toData({ A, B }) {
+// slots: lịch đang có; trận thứ n giữ nguyên giờ và sân, chỉ đổi đội.
+export function toData({ A, B }, slots = []) {
   const q = (v) => JSON.stringify(v)
   const lines = schedule({ A, B }).map(
-    (m) => `  { group: ${q(m.group)}, home: ${q(m.home)}, away: ${q(m.away)}, score: null, cards: [0, 0] },`,
+    (m, i) => `  { group: ${q(m.group)}, home: ${q(m.home)}, away: ${q(m.away)}, time: ${q(slots[i]?.time ?? '')}, venue: ${q(slots[i]?.venue ?? '')}, score: null, cards: [0, 0], goals: [] },`,
   )
   return `export const groups = {\n  A: ${q(A)},\n  B: ${q(B)},\n}\n\nexport const groupMatches = [\n${lines.join('\n')}\n]\n`
 }

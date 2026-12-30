@@ -1,8 +1,8 @@
-// Thêm chủ đề mới: chép một khối, đổi màu và ảnh (đặt trong public/). falling: hạt rơi trong màn giao bóng.
+// Thêm chủ đề mới: chép một khối, đổi màu và ảnh đầu trang con (đặt trong public/). falling: màu hạt rơi, null là không có.
 export const themes = {
-  thuong: { name: 'Thường', greeting: '', turf: '#1d7a34', turfAlt: '#239040', sky: '#06101f', hero: '#14602f', bg: '#080b1f', card: '#141a38', photo: 'turf.webp', accent: '#b6ff2e', falling: null },
-  tet: { name: 'Tết', greeting: 'Chúc mừng năm mới', turf: '#2a7a2c', turfAlt: '#348c34', sky: '#4a0508', hero: '#8f1018', bg: '#1c0512', card: '#34101f', photo: 'turf-tet.webp', accent: '#ffc93c', falling: '#ffd23f' },
-  noel: { name: 'Noel', greeting: 'Giáng sinh an lành', turf: '#1f6b47', turfAlt: '#2a7d55', sky: '#0a1c33', hero: '#9b1c28', bg: '#061327', card: '#102547', photo: 'turf-noel.webp', accent: '#6ee7ff', falling: '#ffffff' },
+  thuong: { name: 'Thường', greeting: 'Chào mừng đến với', bg: '#0b0c0d', card: '#17191b', photo: 'turf.webp', accent: '#d9b36c', falling: null },
+  tet: { name: 'Tết', greeting: 'Chúc mừng năm mới', bg: '#120909', card: '#211313', photo: 'turf-tet.webp', accent: '#e6b450', falling: '#e6b450' },
+  noel: { name: 'Noel', greeting: 'Giáng sinh an lành', bg: '#090d12', card: '#141b23', photo: 'turf-noel.webp', accent: '#c9d8e6', falling: '#ffffff' },
 }
 
 export function themeFor(date, forced) {

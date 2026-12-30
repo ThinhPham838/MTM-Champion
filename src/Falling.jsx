@@ -1,63 +1,35 @@
 import { useEffect, useRef } from 'react'
-import * as THREE from 'three'
 
-// Tuyết hoặc cánh mai bay trên toàn trang, không chặn chạm.
+// Tuyết hoặc cánh mai bay thưa trên toàn trang, không chặn chạm.
 export default function Falling({ color }) {
   const canvas = useRef(null)
 
   useEffect(() => {
-    let renderer
-    try {
-      renderer = new THREE.WebGLRenderer({ canvas: canvas.current, alpha: true })
-    } catch {
-      return // không có WebGL thì bỏ hiệu ứng
-    }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))
-
-    const petal = document.createElement('canvas')
-    petal.width = petal.height = 32
-    const g = petal.getContext('2d')
-    g.fillStyle = '#fff'
-    g.ellipse(16, 16, 13, 10, 0.6, 0, Math.PI * 2)
-    g.fill()
-    const map = new THREE.CanvasTexture(petal)
-
-    const count = 90
-    const data = Array.from({ length: count }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      speed: 0.02 + Math.random() * 0.04,
-      phase: Math.random() * 6,
-    }))
-    const geometry = new THREE.BufferGeometry()
-    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3))
-    const material = new THREE.PointsMaterial({ color, map, size: 10 * renderer.getPixelRatio(), sizeAttenuation: false, transparent: true, depthWrite: false })
-    const scene = new THREE.Scene()
-    scene.add(new THREE.Points(geometry, material))
-    const camera = new THREE.OrthographicCamera(0, 1, 1, 0, -1, 1)
-
-    const resize = () => renderer.setSize(window.innerWidth, window.innerHeight, false)
+    const el = canvas.current
+    const g = el.getContext('2d')
+    const resize = () => { el.width = innerWidth; el.height = innerHeight }
     resize()
     window.addEventListener('resize', resize)
-
-    renderer.setAnimationLoop((now) => {
+    const flakes = Array.from({ length: 40 }, () => ({
+      x: Math.random(), y: Math.random(), size: 1 + Math.random() * 2, speed: 0.015 + Math.random() * 0.03, phase: Math.random() * 6,
+    }))
+    let frame
+    const draw = (now) => {
       const t = now / 1000
-      const p = geometry.attributes.position
-      data.forEach((d, i) => {
-        const y = 1 - ((d.y + t * d.speed) % 1)
-        p.setXYZ(i, d.x + Math.sin(t * 0.8 + d.phase) * 0.02, y, 0)
-      })
-      p.needsUpdate = true
-      renderer.render(scene, camera)
-    })
-
+      g.clearRect(0, 0, el.width, el.height)
+      g.fillStyle = color
+      for (const f of flakes) {
+        g.globalAlpha = f.size / 4
+        g.beginPath()
+        g.arc((f.x + Math.sin(t * 0.6 + f.phase) * 0.015) * el.width, ((f.y + t * f.speed) % 1) * el.height, f.size, 0, 7)
+        g.fill()
+      }
+      frame = requestAnimationFrame(draw)
+    }
+    frame = requestAnimationFrame(draw)
     return () => {
-      renderer.setAnimationLoop(null)
+      cancelAnimationFrame(frame)
       window.removeEventListener('resize', resize)
-      geometry.dispose()
-      material.dispose()
-      map.dispose()
-      renderer.dispose()
     }
   }, [color])
 

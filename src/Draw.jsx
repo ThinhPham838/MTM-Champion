@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import { groups } from './data.js'
+import { groups, groupMatches } from './data.js'
 import { emptyDraw, move, drawNext, restore, toData, SIZE } from './draw.js'
-import Icon3D from './Icon3D.jsx'
+import Mascot from './Mascot.jsx'
 
 const teams = Object.values(groups).flat()
 const KEY = 'boc-tham'
@@ -10,19 +10,30 @@ const KEY = 'boc-tham'
 export default function Draw() {
   const [state, setState] = useState(() => restore(localStorage.getItem(KEY), teams))
   const [spinning, setSpinning] = useState(false)
+  const [roll, setRoll] = useState(0)
+  const [news, setNews] = useState(null)
   const [copied, setCopied] = useState('')
+  const latest = useRef(state)
   const done = state.pool.length === 0
 
-  useEffect(() => localStorage.setItem(KEY, JSON.stringify(state)), [state])
+  useEffect(() => {
+    latest.current = state
+    localStorage.setItem(KEY, JSON.stringify(state))
+  }, [state])
 
-  // Banh quay một nhịp rồi mới lộ đội.
+  // Tên các đội còn lại chạy qua một nhịp rồi mới lộ kết quả.
   useEffect(() => {
     if (!spinning) return
+    const ticker = setInterval(() => setRoll((n) => n + 1), 80)
     const timer = setTimeout(() => {
-      setState((s) => drawNext(s))
+      const before = latest.current
+      const next = drawNext(before)
+      setState(next)
       setSpinning(false)
-    }, 900)
-    return () => clearTimeout(timer)
+      const team = before.pool.find((t) => !next.pool.includes(t))
+      if (team) setNews({ text: `${team} vào bảng ${next.A.includes(team) ? 'A' : 'B'}!` })
+    }, 1300)
+    return () => { clearInterval(ticker); clearTimeout(timer) }
   }, [spinning])
 
   const place = (team, to) => {
@@ -38,7 +49,7 @@ export default function Draw() {
   }
 
   const copy = () =>
-    navigator.clipboard.writeText(toData(state)).then(
+    navigator.clipboard.writeText(toData(state, groupMatches)).then(
       () => setCopied('Đã chép. Dán đè phần groups và groupMatches trong src/data.js.'),
       () => setCopied('Trình duyệt không cho chép. Hãy chụp màn hình kết quả.'),
     )
@@ -66,11 +77,12 @@ export default function Draw() {
 
   return (
     <>
-      <h1 className="page-title">Bốc thăm chia bảng<Icon3D name="ball" size={96} /></h1>
+      <h1 className="page-title">Bốc thăm chia bảng</h1>
       <p className="hint">Bấm bốc thăm, hoặc kéo đội thả vào bảng. Kết quả chỉ lưu trên máy này.</p>
 
-      <div className={`drum${spinning ? ' spinning' : ''}`}>
-        <Icon3D name="ball" size={150} />
+      <div className="drum">
+        <Mascot drawing={spinning} news={news} />
+        <p aria-hidden={spinning}>{done ? 'Hoàn tất' : spinning ? state.pool[roll % state.pool.length] : `Còn ${state.pool.length} đội`}</p>
         <button className="action" disabled={done || spinning} onClick={() => setSpinning(true)}>
           {done ? 'Đã đủ hai bảng' : spinning ? 'Đang bốc…' : 'Bốc thăm'}
         </button>

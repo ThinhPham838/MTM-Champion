@@ -1,12 +1,8 @@
 import '@fontsource/barlow-condensed/700.css'
 import { useEffect, useState } from 'react'
 import './rules.css'
-import Icon3D from './Icon3D.jsx'
 import Reveal from './Reveal.jsx'
 import { intro, articles } from './rules.js'
-
-// Icon của từng điều, theo đúng thứ tự trong rules.js.
-const looks = ['flag', 'shield', 'trophy', 'ball', 'cards', 'jersey', 'whistle', 'shield']
 
 const facts = [
   ['5', 'người mỗi đội trên sân'],
@@ -43,12 +39,9 @@ export default function Rules() {
   return (
     <div className="rulebook">
       <header className="rule-hero">
-        <div>
           <h1>Luật chơi</h1>
           <p>Nội quy giải bóng đá 6 đội của Mấy Thằng Mình FC. Luật futsal FIFA, sân cỏ nhân tạo 5 người, thi đấu thứ Ba, Năm, Bảy.</p>
           <p className="fine">{intro}</p>
-        </div>
-        <Icon3D name="whistle" size={210} />
       </header>
 
       <div className="facts-grid">
@@ -72,10 +65,7 @@ export default function Rules() {
 
       {articles.map(({ title, note, items, table }, i) => (
         <Reveal as="section" key={title} id={`dieu-${i + 1}`} className="chapter">
-          <div className="chapter-head">
-            <Icon3D name={looks[i]} size={96} />
-            <h2><small>Điều {i + 1}</small>{title}</h2>
-          </div>
+          <h2><small>Điều {i + 1}</small>{title}</h2>
           {note && <p className="note">{note}</p>}
           {table && (
             <div className="penalties">
