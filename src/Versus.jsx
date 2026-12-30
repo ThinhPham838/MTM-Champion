@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { countdown, kickoff, when } from './matches.js'
+import { clock, countdown, day, kickoff, when } from './matches.js'
 import TeamName from './TeamName.jsx'
 
 function Countdown({ time }) {
@@ -20,21 +20,46 @@ function Countdown({ time }) {
   )
 }
 
-// Hai đội đứng hai bên vạch giữa sân. Trang chủ dùng h2, trang trận dùng h1.
-export default function Versus({ match, as: Title = 'h2', heading, children }) {
+// Trận kế tiếp trên trang chủ, kiểu tấm vé: ngày giờ bên trái, hai đội bên phải.
+export function Ticket({ match: { id, home, away, time, venue, label } }) {
+  const [weekday, date] = time ? day(time).split(', ') : ['Chưa có ngày giờ', 'Chờ xếp']
+  return (
+    <section>
+      <h2>Trận sắp tới</h2>
+      <div className="ticket">
+        <div className="dark">
+          <b>{date}</b>
+          <span>{weekday}{time && `, ${clock(time)}`}</span>
+          {venue && <span>{venue}</span>}
+        </div>
+        <div>
+          <small>{label}</small>
+          <h3><TeamName name={home} /></h3>
+          <h3><TeamName name={away} /></h3>
+        </div>
+        <div>
+          {time && <Countdown time={time} />}
+          <a className="action" href={`#/tran/${id}`}>Xem trận đấu</a>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export default function Versus({ match, children }) {
   const { home, away, score, pens, time, venue, label } = match
   return (
-    <section className="versus bleed">
+    <section className="versus bleed dark">
       <img src="./ball.webp" alt="" />
-      <p className="versus-label">{heading ? `${heading}: ${label}` : label}</p>
-      <Title>
+      <p className="versus-label">{label}</p>
+      <h1>
         <TeamName name={home} />{' '}
         <span className="middle">{score ? `${score[0]} - ${score[1]}` : 'VS'}</span>{' '}
         <TeamName name={away} />
-      </Title>
+      </h1>
       {pens && <p>Luân lưu {pens.join(' - ')}</p>}
       {!score && time && <Countdown time={time} />}
-      <p>{[when(time), venue].filter(Boolean).join(' · ')}</p>
+      <p>{[when(time), venue].filter(Boolean).join(', ')}</p>
       {children}
     </section>
   )

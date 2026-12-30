@@ -1,41 +1,35 @@
 import { matches } from './tournament.js'
 import { when, winner } from './matches.js'
-import Reveal from './Reveal.jsx'
+import MatchRow, { Sides } from './MatchRow.jsx'
 
-function Tie({ match, className }) {
-  const won = winner(match)
+function Tie({ match, className, children }) {
   return (
-    <Reveal className={`tie ${className}`}>
-      <a href={`#/tran/${match.id}`}>
+    <a className={className} href={`#/tran/${match.id}`}>
+      {children}
+      <div>
         <small>{match.label}</small>
-        {[match.home, match.away].map((team, i) => (
-          <span key={i} className={won === i ? 'won' : won === null ? '' : 'out'}>
-            {team}
-            <b>{match.score?.[i]}{match.pens && <small> ({match.pens[i]})</small>}</b>
-          </span>
-        ))}
-        <small>{when(match.time)}</small>
-      </a>
-    </Reveal>
+        <Sides match={match} />
+        {match.time && <small>{when(match.time)}</small>}
+      </div>
+    </a>
   )
 }
 
 export default function Bracket() {
   const [semi1, semi2, third, final] = matches.slice(-4)
-  const champion = winner(final) === null ? null : [final.home, final.away][winner(final)]
+  const champion = [final.home, final.away][winner(final)]
   return (
-    <section className="road">
+    <section>
       <h2>Đường tới cúp</h2>
       <div className="bracket">
-        <Tie match={semi1} className="semi1" />
-        <Tie match={semi2} className="semi2" />
-        <div className="trophy">
+        <Tie match={semi1} className="tie" />
+        <Tie match={semi2} className="tie" />
+        <Tie match={final} className="trophy dark">
           <img src="./cup.webp" alt="" />
           {champion && <p>Vô địch<strong>{champion}</strong></p>}
-        </div>
-        <Tie match={final} className="final" />
-        <Tie match={third} className="third" />
+        </Tie>
       </div>
+      <ul className="matches"><MatchRow match={third} /></ul>
     </section>
   )
 }

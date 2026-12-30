@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { standings, bracket } from './standings.js'
 
-const m = (home, away, score, cards = [0, 0]) => ({ home, away, score, cards })
+const m = (home, away, score, cards = []) => ({ home, away, score, cards })
 const order = (teams, matches) => standings(teams, matches).map((r) => r.team)
 
 test('thắng 3, hòa 1, bỏ qua trận chưa đá', () => {
@@ -15,7 +15,7 @@ test('bằng điểm và hiệu số: xét tổng bàn thắng', () => {
 })
 
 test('còn bằng nữa: đội ít điểm thẻ xếp trên', () => {
-  assert.deepEqual(order(['X', 'Y'], [m('X', 'Y', [1, 1], [3, 1])]), ['Y', 'X'])
+  assert.deepEqual(order(['X', 'Y'], [m('X', 'Y', [1, 1], [{ team: 'X', red: true }, { team: 'Y' }, { team: 'Y' }])]), ['Y', 'X'])
 })
 
 test('bán kết, chung kết tự điền đội; hòa thì xét luân lưu', () => {

@@ -1,7 +1,6 @@
-import '@fontsource/barlow-condensed/700.css'
 import { useEffect, useState } from 'react'
+import '@fontsource/barlow-condensed/700.css'
 import './rules.css'
-import Reveal from './Reveal.jsx'
 import { intro, articles } from './rules.js'
 
 const facts = [
@@ -19,79 +18,84 @@ function Line({ text }) {
   return head ? <><strong>{head}</strong> {rest}</> : text
 }
 
-export default function Rules() {
-  const [active, setActive] = useState(0)
-  // Tô sáng điều đang đọc: điều nào chạm dải giữa màn hình thì chọn.
+// Điều đang đọc: điều cuối cùng có tiêu đề đã lên tới gần header; hết trang thì tính là điều cuối.
+function useCurrent() {
+  const [current, setCurrent] = useState(0)
   useEffect(() => {
-    const watcher = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(Number(e.target.id.slice(5)) - 1)),
-      { rootMargin: '-30% 0px -65% 0px' },
-    )
-    document.querySelectorAll('.chapter').forEach((el) => watcher.observe(el))
-    return () => watcher.disconnect()
+    const update = () => {
+      const tops = articles.map((_, i) => document.getElementById(`dieu-${i + 1}`).getBoundingClientRect().top)
+      const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2
+      setCurrent(end ? articles.length - 1 : Math.max(0, tops.findLastIndex((top) => top <= 160)))
+    }
+    update()
+    addEventListener('scroll', update, { passive: true })
+    return () => removeEventListener('scroll', update)
   }, [])
-  // Màn hẹp: kéo dải mục lục theo điều đang đọc.
-  useEffect(() => {
-    const current = document.querySelector('.toc [aria-current]')
-    current?.parentElement.scrollTo({ left: current.offsetLeft - 8, behavior: 'smooth' })
-  }, [active])
+  return current
+}
+
+export default function Rules() {
+  const current = useCurrent()
   const jump = (i) => document.getElementById(`dieu-${i + 1}`).scrollIntoView({ behavior: 'smooth' })
   return (
     <div className="rulebook">
       <header className="rule-hero">
           <h1>Luật chơi</h1>
-          <p>Nội quy giải bóng đá 6 đội của Mấy Thằng Mình FC. Luật futsal FIFA, sân cỏ nhân tạo 5 người, thi đấu thứ Ba, Năm, Bảy.</p>
+          <p>Nội quy Giải bóng đá MTM. Luật futsal FIFA, sân cỏ nhân tạo 5 người, thi đấu thứ Ba, Năm, Bảy.</p>
           <p className="fine">{intro}</p>
       </header>
 
       <div className="facts-grid">
-        {facts.map(([big, small], i) => (
-          <Reveal key={big} delay={i * 0.08} className="fact">
+        {facts.map(([big, small]) => (
+          <div key={big} className="fact">
             <b>{big}</b>
             <span>{small}</span>
-          </Reveal>
+          </div>
         ))}
       </div>
 
       <div className="rule-body">
-      <nav className="toc" aria-label="Mục lục nội quy">
-        {articles.map((a, i) => (
-          <button key={a.title} aria-current={i === active || undefined} onClick={() => jump(i)}>
-            <b>{i + 1}</b>{a.title}
-          </button>
-        ))}
-      </nav>
-      <div>
-
-      {articles.map(({ title, note, items, table }, i) => (
-        <Reveal as="section" key={title} id={`dieu-${i + 1}`} className="chapter">
-          <h2><small>Điều {i + 1}</small>{title}</h2>
-          {note && <p className="note">{note}</p>}
-          {table && (
-            <div className="penalties">
-              {table.map(([what, during, after], n) => (
-                <div key={what} className={`penalty ${tones[n]}`}>
-                  <h3>{what}</h3>
-                  <dl>
-                    <dt>Xử lý trong trận</dt><dd>{during}</dd>
-                    <dt>Xử lý sau trận</dt><dd>{after}</dd>
-                  </dl>
+        <nav className="toc" aria-label="Mục lục nội quy">
+          {articles.map((a, i) => (
+            <button key={a.title} aria-current={i === current ? 'true' : undefined} onClick={() => jump(i)}>
+              <b>{i + 1}</b>{a.title}
+            </button>
+          ))}
+        </nav>
+        {/* Màn hẹp: ô chọn thay cho cột menu. */}
+        <select className="toc-pick" aria-label="Đi tới điều" value={current} onChange={(e) => jump(Number(e.target.value))}>
+          {articles.map((a, i) => <option key={a.title} value={i}>Điều {i + 1}: {a.title}</option>)}
+        </select>
+        <div>
+          {articles.map(({ title, note, items, table }, i) => (
+            <section key={title} id={`dieu-${i + 1}`} className="chapter">
+              <h2><b>{i + 1}</b>{title}</h2>
+              {note && <p className="note">{note}</p>}
+              {table && (
+                <div className="penalties">
+                  {table.map(([what, during, after], n) => (
+                    <div key={what} className={`penalty ${tones[n]}`}>
+                      <h3>{what}</h3>
+                      <dl>
+                        <dt>Xử lý trong trận</dt><dd>{during}</dd>
+                        <dt>Xử lý sau trận</dt><dd>{after}</dd>
+                      </dl>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          )}
-          <ul>{items.map((text) => <li key={text}><Line text={text} /></li>)}</ul>
-        </Reveal>
-      ))}
-      </div>
-      </div>
+              )}
+              <ul>{items.map((text) => <li key={text}><Line text={text} /></li>)}</ul>
+            </section>
+          ))}
 
-      <p className="source">Tham khảo: Luật Futsal FIFA 2025/26; UEFA – Futsal rules: a quick guide; điều lệ các giải bóng đá phong trào sân 5 người.</p>
-      <div className="sign">
-        <strong>Ban tổ chức giải</strong>
-        <em>Ký và ghi rõ họ tên</em>
+          <p className="source">Tham khảo: Luật Futsal FIFA 2025/26; UEFA – Futsal rules: a quick guide; điều lệ các giải bóng đá phong trào sân 5 người.</p>
+          <div className="sign">
+            <strong>Ban tổ chức giải</strong>
+            <em>Ký và ghi rõ họ tên</em>
+          </div>
+          <button className="action" onClick={() => window.print()}>In hoặc lưu PDF</button>
+        </div>
       </div>
-      <button className="action" onClick={() => window.print()}>In hoặc lưu PDF</button>
     </div>
   )
 }

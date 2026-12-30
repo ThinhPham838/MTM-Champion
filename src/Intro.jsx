@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 
-const layers = ['./pitch.webp', './tunnel.webp', './cup.webp']
+const layers = ['./pitch.webp', './tunnel.webp', './locker.webp']
 
 // Đi từ đường hầm ra sân: tường hầm phóng nhanh, sân phía sau phóng chậm (xem .intro trong styles.css).
 export default function Intro({ onDone }) {

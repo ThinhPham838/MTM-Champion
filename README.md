@@ -8,4 +8,4 @@ npm run dev
 npm test
 ```
 
-Sửa tỷ số, lịch và chủ đề trong `src/data.js`. Sửa nội quy trong `src/rules.js`.
+Sửa tỷ số, lịch và cầu thủ trong `src/data.js`. Sửa nội quy trong `src/rules.js`.
