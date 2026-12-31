@@ -9,7 +9,7 @@ import MatchRow from './MatchRow.jsx'
 
 export default function Team({ id }) {
   const team = teams[id - 1]
-  if (!team) return <Locker title="Các đội"><p>Chọn một chiếc áo để xem đội.</p></Locker>
+  if (!team) return <Locker title="Các đội"><p>Bấm huy hiệu để đổi đội.</p></Locker>
   const group = Object.keys(groups).find((g) => groups[g].includes(team))
   const table = standings(groups[group], groupMatches)
   const row = table.find((r) => r.team === team)
@@ -35,7 +35,7 @@ export default function Team({ id }) {
       </section>
       <section>
         <h2>Cầu thủ</h2>
-        <Roster squad={squads[team]} kit={kit(id - 1)} />
+        <Roster squad={squads[team]} kit={kit(id - 1)} seed={id * 5} />
       </section>
       <section>
         <h2>Các trận</h2>

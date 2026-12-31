@@ -10,15 +10,15 @@
 .toc button { display: grid; grid-template-columns: 24px 1fr; align-items: baseline; margin-left: -2px; padding: 9px 0 9px 16px; border: 0; border-left: 3px solid transparent; background: none; color: var(--muted); font: 500 1rem/1.35 system-ui, sans-serif; text-align: left; cursor: pointer; }
 .toc b { font: 700 1.2rem/1 'Barlow Condensed', sans-serif; }
 .toc button:hover { color: var(--ink); }
-.toc button[aria-current] { border-color: var(--accent); color: var(--ink); font-weight: 700; }
-.toc button[aria-current] b { color: var(--accent); }
+.toc button[aria-current] { border-color: var(--accent-text); color: var(--ink); font-weight: 700; }
+.toc button[aria-current] b { color: var(--accent-text); }
 .toc-pick { display: none; }
 
 /* Số điều nằm ở lề trái, chữ thẳng một cột. */
 .chapter { position: relative; margin-top: 72px; padding-left: 84px; scroll-margin-top: 24px; }
 .chapter:first-child { margin-top: 0; }
 .chapter h2 { margin: 0; }
-.chapter h2 b { position: absolute; left: 0; top: 0; color: var(--accent); font-size: var(--t2); line-height: 0.8; }
+.chapter h2 b { position: absolute; left: 0; top: 0; color: var(--accent-text); font-size: var(--t2); line-height: 0.8; }
 .chapter ul { max-width: 68ch; }
 .penalties + ul { margin-top: 28px; }
 .chapter li, .note { margin-top: 12px; }
@@ -44,7 +44,8 @@
 }
 @media (max-width: 560px) { .chapter { margin-top: 56px; padding-left: 44px; } .chapter h2 b { font-size: var(--t3); line-height: 1.15; } }
 @media print {
-  :root { --bg: #fff; --card: #fff; --ink: #000; --muted: #333; --accent: #000; }
+  :root { --bg: #fff; --card: #fff; --ink: #000; --muted: #333; --line: #ccc; --accent-text: #000; color-scheme: light; }
+  body::before { display: none; }
   .site-header, footer, .toc, .toc-pick, .action { display: none !important; }
   .rule-body { display: block; }
   .chapter { margin-top: 32px; }

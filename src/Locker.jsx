@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react'
 import { groups } from './data.js'
 import { teams } from './tournament.js'
+import Crest from './Crest.jsx'
 
 // Tâm sáu chiếc áo trong ảnh, tính theo % chiều ngang.
 const shirts = [17.3, 30.5, 43.7, 57, 70.4, 83.5]
@@ -33,44 +35,46 @@ export function Shirt({ index, wide }) {
 
 const groupOf = (team) => Object.keys(groups).find((g) => groups[g].includes(team))
 
-let rolled = false // mỗi lần mở trang chỉ lăn một lần
-
-export default function Locker({ title, ball, children }) {
+// Phòng thay đồ xem từng đội: máy quay lia tới chiếc áo được chọn, nhòe ngang trong lúc lia.
+export default function Locker({ title, children }) {
+  const [index, setIndex] = useState(0)
+  const [moving, setMoving] = useState(false)
+  useEffect(() => {
+    if (!moving) return
+    const timer = setTimeout(() => setMoving(false), 480)
+    return () => clearTimeout(timer)
+  }, [moving, index])
+  const team = teams[index]
   return (
-    <section className="locker bleed dark">
+    <section className="locker bleed dark" style={{ '--shirt': shirts[index] }}>
+      <svg width="0" height="0" aria-hidden="true"><filter id="pan"><feGaussianBlur stdDeviation="26 0" /></filter></svg>
+      <div className="room">
+        <div className={moving ? 'view moving' : 'view'}>
+          <div className="photo">
+            <img src="./locker.webp" alt="" />
+            {teams.map((name, i) => <Print key={name} index={i} />)}
+          </div>
+        </div>
+        <div className="dim" />
+      </div>
       <div className="locker-text">
         <h1>{title}</h1>
         {children}
-      </div>
-      <div className="room">
-        <div className="photo">
-          <img src="./locker.webp" alt="Phòng thay đồ treo sáu chiếc áo đấu của sáu đội" />
-          {teams.map((team, i) => <Print key={team} index={i} />)}
-          {teams.map((team, i) => (
-            <a key={team} href={`#/doi/${i + 1}`} style={{ left: `${shirts[i]}%` }}>
-              <strong>{team}</strong>
-              Bảng {groupOf(team)}
-            </a>
+        <div className="now" aria-live="polite">
+          <Crest team={team} />
+          <strong>{team}</strong>
+          <span>Bảng {groupOf(team)}</span>
+        </div>
+        <div className="locker-links">
+          <a className="action" href={`#/doi/${index + 1}`}>Xem đội hình</a>
+          <a className="plain" href="#/lich">Xem lịch thi đấu</a>
+        </div>
+        <div className="picker" role="group" aria-label="Chọn đội">
+          {teams.map((name, i) => (
+            <button key={name} aria-label={name} aria-pressed={i === index} onClick={() => { if (i !== index) { setIndex(i); setMoving(true) } }}><Crest team={name} /></button>
           ))}
-          {ball && (
-            <span className={rolled ? 'ball' : 'ball rolling'} onAnimationEnd={() => { rolled = true }}>
-              <img src="./football.webp" alt="" />
-            </span>
-          )}
         </div>
       </div>
-      {/* Màn hẹp: mỗi áo một ô, thay cho ảnh phòng thay đồ phải vuốt ngang. */}
-      <ul className="hangers">
-        {teams.map((team, i) => (
-          <li key={team}>
-            <a href={`#/doi/${i + 1}`}>
-              <div className="shirt hang"><Shirt index={i} wide={15.5} /></div>
-              <strong>{team}</strong>
-              <span>Bảng {groupOf(team)}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
     </section>
   )
 }

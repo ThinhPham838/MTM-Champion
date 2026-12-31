@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
-import { groupMatches } from './data.js'
-import { emptyDraw, move, drawNext, restore, toData, SIZE } from './draw.js'
+import { groupMatches, squads } from './data.js'
+import { features } from './features.js'
+import { pairs, ranking } from './market.js'
+import { loadMarket } from './Btc.jsx'
+import { drawSeeded, emptyDraw, fitsPots, move, drawNext, nextPot, restore, toData, SIZE } from './draw.js'
 import { teams } from './tournament.js'
 import { Shirt } from './Locker.jsx'
 import Crest from './Crest.jsx'
@@ -16,9 +19,15 @@ export default function Draw() {
   const [last, setLast] = useState(null)
   const [manual, setManual] = useState(false)
   const [copied, setCopied] = useState('')
+  const [pots] = useState(() => {
+    const rows = features.type && ranking(squads, loadMarket())
+    return rows ? pairs(rows) : null
+  })
+  const broken = pots && !fitsPots(state, pots)
+  const waiting = pots ? nextPot(state, pots) : state.pool
   const done = state.pool.length === 0
   const lastZone = zones.find((g) => state[g].includes(last))
-  const shown = spinning ? state.pool[roll % state.pool.length] : lastZone && last
+  const shown = spinning ? waiting[roll % waiting.length] : lastZone && last
 
   useEffect(() => localStorage.setItem(KEY, JSON.stringify(state)), [state])
 
@@ -27,7 +36,7 @@ export default function Draw() {
     if (!spinning) return
     const ticker = setInterval(() => setRoll((n) => n + 1), 80)
     const timer = setTimeout(() => {
-      const next = drawNext(state)
+      const next = pots ? drawSeeded(state, pots) : drawNext(state)
       setLast(state.pool.find((t) => !next.pool.includes(t)))
       setState(next)
       setSpinning(false)
@@ -36,10 +45,11 @@ export default function Draw() {
   }, [spinning])
 
   const place = (team, to) => {
-    if (spinning) return
+    const next = move(state, team, to)
+    if (spinning || (pots && to !== 'pool' && !fitsPots(next, pots))) return
     setCopied('')
     setLast(team)
-    setState((s) => move(s, team, to))
+    setState(next)
   }
 
   const drop = (team, point) => {
@@ -67,6 +77,12 @@ export default function Draw() {
     <>
       <h1 className="page-title">Bốc thăm chia bảng</h1>
       <p className="hint">Mỗi lần bấm mở một chiếc áo. Kết quả chỉ lưu trên máy này.</p>
+      {features.type && (
+        <p className="hint">
+          {pots ? `Theo hạt giống, hai đội cùng cặp luôn khác bảng: ${pots.map((p) => p.join(' – ')).join('; ')}.` : 'Chưa có hạt giống nên đang bốc ngẫu nhiên.'}
+        </p>
+      )}
+      {broken && <p className="problem" role="alert">Kết quả đang lưu không khớp hạt giống. Bấm "Bốc lại từ đầu".</p>}
 
       <div className="stage dark">
         <div className="opened">
@@ -78,7 +94,7 @@ export default function Draw() {
           </p>
           {done
             ? <button className="action" onClick={copy}>Chép kết quả</button>
-            : <button className="action" disabled={spinning} onClick={() => setSpinning(true)}>{lastZone ? 'Bốc tiếp' : 'Bốc thăm'}</button>}
+            : <button className="action" disabled={spinning || broken} onClick={() => setSpinning(true)}>{lastZone ? 'Bốc tiếp' : 'Bốc thăm'}</button>}
         </div>
         {zones.map((g) => (
           <section key={g} className={`zone zone-${g}`} data-zone={g}>
@@ -101,6 +117,7 @@ export default function Draw() {
       <div className="draw-actions">
         {!done && <button className="plain" aria-expanded={manual} onClick={() => setManual(!manual)}>Tự xếp đội vào bảng</button>}
         <button className="plain" disabled={spinning} onClick={() => { setCopied(''); setLast(null); setState(emptyDraw(teams)) }}>Bốc lại từ đầu</button>
+        {Object.values(features).some(Boolean) && <a className="plain" href="#/btc">Bàn điều hành</a>}
       </div>
       {manual && !done && (
         <ul className="pool" data-zone="pool" aria-label="Đội chưa vào bảng">
@@ -109,7 +126,7 @@ export default function Draw() {
               <Crest team={team} />
               <span>{team}</span>
               {zones.map((g) => (
-                <button key={g} disabled={spinning || state[g].length >= SIZE} onClick={() => place(team, g)} aria-label={`Đưa ${team} vào bảng ${g}`}>{g}</button>
+                <button key={g} disabled={spinning || state[g].length >= SIZE || (pots && !fitsPots(move(state, team, g), pots))} onClick={() => place(team, g)} aria-label={`Đưa ${team} vào bảng ${g}`}>{g}</button>
               ))}
             </motion.li>
           ))}

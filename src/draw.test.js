@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { emptyDraw, move, drawNext, restore, schedule, toData } from './draw.js'
+import { drawSeeded, emptyDraw, fitsPots, move, drawNext, restore, schedule, toData } from './draw.js'
 import { groups, groupMatches } from './data.js'
 
 const teams = ['1', '2', '3', '4', '5', '6']
@@ -19,6 +19,17 @@ test('bốc lần lượt A, B cho đến đủ 3 đội mỗi bảng', () => {
   for (let i = 0; i < 6; i++) s = drawNext(s, () => 0)
   assert.deepEqual([s.A, s.B, s.pool], [['1', '3', '5'], ['2', '4', '6'], []])
   assert.equal(drawNext(s), s)
+})
+
+test('bốc theo hạt giống: cùng cặp luôn khác bảng, đủ 3 đội mỗi bảng', () => {
+  const pots = [['1', '2'], ['3', '4'], ['5', '6']]
+  for (let n = 0; n < 200; n++) {
+    let s = emptyDraw(teams)
+    for (let i = 0; i < 6; i++) s = drawSeeded(s, pots)
+    assert.deepEqual([s.A.length, s.B.length, fitsPots(s, pots)], [3, 3, true])
+    assert.equal(drawSeeded(s, pots), s)
+  }
+  assert.equal(fitsPots({ A: ['1', '2'], B: [], pool: ['3', '4', '5', '6'] }, pots), false)
 })
 
 test('dữ liệu lưu trong máy bị hỏng thì bốc lại từ đầu', () => {

@@ -18,6 +18,20 @@ export function drawNext(state, random = Math.random) {
   return move(state, state.pool[Math.floor(random() * state.pool.length)], to)
 }
 
+// Bốc theo hạt giống: hết cặp này tới cặp kia, hai đội cùng cặp luôn khác bảng.
+export const nextPot = (state, pots) => pots.map((pot) => pot.filter((t) => state.pool.includes(t))).find((left) => left.length) ?? []
+
+export const fitsPots = (state, pots) => pots.every((pot) => ['A', 'B'].every((g) => pot.filter((t) => state[g].includes(t)).length < 2))
+
+export function drawSeeded(state, pots, random = Math.random) {
+  const left = nextPot(state, pots)
+  if (!left.length) return state
+  const team = left[Math.floor(random() * left.length)]
+  const mate = pots.find((pot) => pot.includes(team)).find((t) => t !== team)
+  const to = state.A.includes(mate) ? 'B' : state.B.includes(mate) || random() < 0.5 ? 'A' : 'B'
+  return move(state, team, to)
+}
+
 export function restore(saved, teams) {
   try {
     const s = JSON.parse(saved)

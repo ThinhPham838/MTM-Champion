@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react'
 import '@fontsource/barlow-condensed/700.css'
 import './rules.css'
-import { intro, articles } from './rules.js'
+import { intro, articles as base } from './rules.js'
+import { extra } from './rules-extra.js'
+import { features } from './features.js'
+
+// Điều bật thêm đứng trước Điều khoản chung.
+const articles = [...base.slice(0, -1), ...Object.keys(extra).filter((k) => features[k]).map((k) => extra[k]), base.at(-1)]
 
 const facts = [
   ['5', 'người mỗi đội trên sân'],

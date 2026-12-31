@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
 import { groups, groupMatches } from './data.js'
 import { standings } from './standings.js'
-import { byDay, nextMatch } from './matches.js'
+import { byDay, nextMatch, when } from './matches.js'
 import { nextStop } from './snap.js'
 import { matches, teams } from './tournament.js'
 import { Ticket } from './Versus.jsx'
@@ -13,8 +13,11 @@ import MatchRow from './MatchRow.jsx'
 import MatchPage from './MatchPage.jsx'
 import Team from './Team.jsx'
 import TeamName from './TeamName.jsx'
+import Crest from './Crest.jsx'
 import Rules from './Rules.jsx'
 import Draw from './Draw.jsx'
+import Btc from './Btc.jsx'
+import { features } from './features.js'
 import Intro from './Intro.jsx'
 
 const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -26,6 +29,7 @@ const icons = {
   'xep-hang': 'M5 20v-7M12 20V5M19 20V10',
   doi: 'M8 4 3 7l2 4 2-1v10h10V10l2 1 2-4-5-3c-1 2-7 2-8 0z',
   'noi-quy': 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h4',
+  btc: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
   'boc-tham': 'M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3',
 }
 
@@ -49,8 +53,8 @@ function useWheelScreens() {
     const onWheel = (e) => {
       if (!wide.matches || e.ctrlKey || !e.deltaY || document.querySelector('main').inert) return
       const root = document.documentElement
-      const head = document.querySelector('.site-header').offsetHeight
-      const tops = [...document.querySelectorAll('.locker, .screen:not(:empty)')].map((el) => el.getBoundingClientRect().top + scrollY - head)
+      const head = document.querySelector('.site-header .bar').offsetHeight
+      const tops = [...document.querySelectorAll('.locker, .screen:not(:empty)')].map((el) => (el.matches('.locker') ? 0 : el.getBoundingClientRect().top + scrollY - head))
       const target = nextStop([...tops, root.scrollHeight - innerHeight], scrollY, e.deltaY > 0, innerHeight - head)
       if (e.timeStamp < free) return e.preventDefault()
       if (target === null) return
@@ -68,9 +72,8 @@ function Home() {
   useWheelScreens()
   return (
     <>
-      <Locker title="Giải bóng đá MTM" ball>
+      <Locker title="Giải bóng đá MTM">
         <p>Mấy Thằng Mình FC tổ chức. Sân cỏ nhân tạo 5 người, đá thứ Ba, Năm, Bảy.</p>
-        <a className="action" href="#/lich">Xem lịch thi đấu</a>
       </Locker>
       <div className="screen">
         {upcoming && <Ticket match={upcoming} />}
@@ -146,12 +149,18 @@ function Table() {
 }
 
 const views = { '': Home, lich: Schedule, 'xep-hang': Table, doi: Team, 'noi-quy': Rules, 'boc-tham': Draw }
+if (Object.values(features).some(Boolean)) {
+  views.btc = Btc
+  pages.btc = 'Điều hành'
+}
+const menu = Object.entries(pages)
 // Trang mở đầu bằng ảnh hoặc bố cục riêng, tự lo khoảng cách phía trên.
 const ownTop = [Home, MatchPage, Team]
 
 export default function App() {
   const path = usePage()
   const [page, id] = path.split('/')
+  const upcoming = nextMatch(matches)
   const View = page === 'tran' && matches[id - 1] ? MatchPage : (views[page] ?? Home)
   const [intro, setIntro] = useState(showIntro)
   const done = useCallback(() => {
@@ -167,18 +176,25 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <header className="site-header dark" inert={intro}>
-        <a className="brand" href="#/">
-          <img src="./logo.png" alt="" />
-          MTM FC
-        </a>
-        <nav aria-label="Menu chính">
-          {Object.entries(pages).map(([to, name]) => (
-            <a key={to} href={`#/${to}`} aria-current={to === (page === 'tran' ? 'lich' : page) ? 'page' : undefined}>
-              {icons[to] && <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[to]} /></svg>}
-              {name}
-            </a>
-          ))}
-        </nav>
+        <div className="strip">
+          {upcoming && <a href={`#/tran/${upcoming.id}`}>Trận sắp tới: {upcoming.home} gặp {upcoming.away}, {upcoming.time ? when(upcoming.time) : 'chờ xếp giờ'}</a>}
+          <span>Sân cỏ nhân tạo 5 người</span>
+        </div>
+        <div className="bar">
+          <a className="brand" href="#/" aria-label="MTM FC, về trang chủ"><img src="./logo.png" alt="" /><span>MTM FC</span></a>
+          <nav aria-label="Menu chính">
+            {[menu.slice(0, 3), menu.slice(3)].map((half, i) => (
+              <div key={i}>
+                {half.map(([to, name]) => (
+                  <a key={to} href={`#/${to}`} aria-current={to === (page === 'tran' ? 'lich' : page) ? 'page' : undefined}>
+                    {icons[to] && <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[to]} /></svg>}
+                    {name}
+                  </a>
+                ))}
+              </div>
+            ))}
+          </nav>
+        </div>
       </header>
       <main inert={intro} className={ownTop.includes(View) ? undefined : 'plain-top'}>
         <motion.div key={path} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
@@ -186,12 +202,14 @@ export default function App() {
         </motion.div>
       </main>
       <footer className="dark" inert={intro}>
-        <a className="brand" href="#/"><img src="./logo.png" alt="" />Mấy Thằng Mình FC</a>
+        <ul>
+          {teams.map((team, i) => <li key={team}><a href={`#/doi/${i + 1}`}><Crest team={team} />{team}</a></li>)}
+        </ul>
         <nav aria-label="Chân trang">
-          {Object.entries(pages).map(([to, name]) => <a key={to} href={`#/${to}`}>{name}</a>)}
+          {menu.map(([to, name]) => <a key={to} href={`#/${to}`}>{name}</a>)}
         </nav>
-        <span>Fair play, đoàn kết, thể thao</span>
-        <button onClick={() => { location.hash = '/'; setIntro(true) }}>Xem lại màn mở đầu</button>
+        <p>Mấy Thằng Mình FC. Fair play, đoàn kết, thể thao</p>
+        <button className="plain" onClick={() => { location.hash = '/'; setIntro(true) }}>Xem lại màn mở đầu</button>
       </footer>
       <AnimatePresence>{intro && <Intro key="intro" onDone={done} />}</AnimatePresence>
     </MotionConfig>
