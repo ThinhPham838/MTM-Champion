@@ -2,7 +2,7 @@ import { groups, groupMatches, squads } from './data.js'
 import { standings } from './standings.js'
 import { scorers } from './matches.js'
 import { matches, teams } from './tournament.js'
-import Locker, { kit, Shirt } from './Locker.jsx'
+import Locker, { Shirt } from './Locker.jsx'
 import Crest from './Crest.jsx'
 import Roster from './Roster.jsx'
 import MatchRow from './MatchRow.jsx'
@@ -35,7 +35,7 @@ export default function Team({ id }) {
       </section>
       <section>
         <h2>Cầu thủ</h2>
-        <Roster squad={squads[team]} kit={kit(id - 1)} seed={id * 5} />
+        <Roster team={team} squad={squads[team]} />
       </section>
       <section>
         <h2>Các trận</h2>

@@ -5,6 +5,9 @@ import { teams } from './tournament.js'
 import { addFree, assign, bidError, boostTurn, BUDGET, keyOf, randomTypes, ranking, restoreMarket, toText, TYPES, wallet } from './market.js'
 import Crest from './Crest.jsx'
 import { Portrait } from './Roster.jsx'
+import { Badge, Segment } from './Segment.jsx'
+import Split from './Split.jsx'
+import Live from './Live.jsx'
 import './btc.css'
 
 const KEY = 'ban-btc'
@@ -12,20 +15,18 @@ export const loadMarket = () => restoreMarket(localStorage.getItem(KEY), teams)
 const typeNames = { A: 'Nổi trội', B: 'Đá khá', C: 'Phong trào' }
 
 const tabs = [
+  { id: 'tran-dau', name: 'Trận đấu', on: features.bangTran },
+  { id: 'chia-team', name: 'Chia team', on: features.chiaTeam },
   { id: 'type', name: 'Xếp type', on: features.type || features.tangCuong },
   { id: 'tang-cuong', name: 'Tăng cường', on: features.tangCuong },
   { id: 'dau-gia', name: 'Đấu giá', on: features.dauGia },
 ].filter((t) => t.on)
 
-function Segment({ label, value, options, onChange, show = (o) => o }) {
-  return (
-    <div className="segment" role="group" aria-label={label}>
-      {options.map((o) => <button key={o} type="button" aria-pressed={value === o} onClick={() => onChange(o)}>{show(o)}</button>)}
-    </div>
-  )
+// Hai mục này có nút chép riêng.
+const own = {
+  'tran-dau': 'Trận lưu trên máy này. Tải lại trang hay khóa máy, đồng hồ vẫn chạy đúng.',
+  'chia-team': 'Chia đều người và cân tổng điểm: A 3, B 2, C 1. Danh sách chỉ lưu trên máy này.',
 }
-
-const Badge = ({ type }) => type && <b className="badge" aria-label={`type ${type}`}>{type}</b>
 
 function Seeds({ rows }) {
   return (
@@ -250,9 +251,11 @@ export default function Btc({ id }) {
         <div className="desk-tabs" role="navigation" aria-label="Việc cần làm">
           {tabs.map((t) => <a key={t.id} href={`#/btc/${t.id}`} aria-current={t.id === tab ? 'page' : undefined}>{t.name}</a>)}
         </div>
-        <button className="plain" onClick={copy}>Chép kết quả</button>
+        {!own[tab] && <button className="plain" onClick={copy}>Chép kết quả</button>}
       </div>
-      <p className="hint" role="status">{copied || 'Kết quả chỉ lưu trên máy này. Làm xong nhớ bấm Chép kết quả để giữ lại.'}</p>
+      <p className="hint" role="status">{own[tab] ?? (copied || 'Kết quả chỉ lưu trên máy này. Làm xong nhớ bấm Chép kết quả để giữ lại.')}</p>
+      {tab === 'tran-dau' && <Live />}
+      {tab === 'chia-team' && <Split />}
       {tab === 'type' && <Types market={market} rows={rows} setTypes={setTypes} />}
       {tab === 'tang-cuong' && <Boost rows={rows} free={market.free} setFree={setFree} />}
       {tab === 'dau-gia' && <Auction free={market.free} setFree={setFree} />}

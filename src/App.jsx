@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
-import { groups, groupMatches } from './data.js'
+import { groups, groupMatches, squads } from './data.js'
 import { standings } from './standings.js'
 import { byDay, nextMatch, when } from './matches.js'
 import { nextStop } from './snap.js'
@@ -12,6 +12,7 @@ import Scorers from './Scorers.jsx'
 import MatchRow from './MatchRow.jsx'
 import MatchPage from './MatchPage.jsx'
 import Team from './Team.jsx'
+import Player, { Bans } from './Player.jsx'
 import TeamName from './TeamName.jsx'
 import Crest from './Crest.jsx'
 import Rules from './Rules.jsx'
@@ -144,6 +145,7 @@ function Table() {
       <p className="hint">Hai đội đầu mỗi bảng vào bán kết.</p>
       <div className="two standings">{Object.keys(groups).map((g) => <Standing key={g} group={g} columns={columns} />)}</div>
       <Scorers />
+      <Bans />
     </>
   )
 }
@@ -155,13 +157,14 @@ if (Object.values(features).some(Boolean)) {
 }
 const menu = Object.entries(pages)
 // Trang mở đầu bằng ảnh hoặc bố cục riêng, tự lo khoảng cách phía trên.
-const ownTop = [Home, MatchPage, Team]
+const ownTop = [Home, MatchPage, Team, Player]
 
 export default function App() {
   const path = usePage()
-  const [page, id] = path.split('/')
+  const [page, id, number] = path.split('/')
   const upcoming = nextMatch(matches)
-  const View = page === 'tran' && matches[id - 1] ? MatchPage : (views[page] ?? Home)
+  const player = page === 'doi' && squads[teams[id - 1]]?.players.find((p) => p.number === +number)
+  const View = page === 'tran' && matches[id - 1] ? MatchPage : player ? Player : (views[page] ?? Home)
   const [intro, setIntro] = useState(showIntro)
   const done = useCallback(() => {
     sessionStorage.setItem('intro', '1')
@@ -169,7 +172,7 @@ export default function App() {
   }, [])
   useEffect(() => {
     window.scrollTo(0, 0)
-    const name = View === MatchPage ? `${matches[id - 1].home} - ${matches[id - 1].away}` : (View === Team && teams[id - 1]) || pages[page]
+    const name = View === MatchPage ? `${matches[id - 1].home} - ${matches[id - 1].away}` : player ? `${player.name}, ${teams[id - 1]}` : (View === Team && teams[id - 1]) || pages[page]
     document.title = page && name ? `${name} | MTM FC` : 'Giải bóng đá MTM'
   }, [path])
 
@@ -198,7 +201,7 @@ export default function App() {
       </header>
       <main inert={intro} className={ownTop.includes(View) ? undefined : 'plain-top'}>
         <motion.div key={path} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
-          <View id={id} />
+          <View id={id} number={number} />
         </motion.div>
       </main>
       <footer className="dark" inert={intro}>

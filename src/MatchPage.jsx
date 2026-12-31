@@ -72,7 +72,7 @@ export default function MatchPage({ id }) {
           <section>
             <h2>Đội hình</h2>
             <div className="two">
-              {sides.map((t) => <div key={t}><h3><Crest team={t} />{t}</h3><Lineup squad={squads[t]} /></div>)}
+              {sides.map((t) => <div key={t}><h3><Crest team={t} />{t}</h3><Lineup team={t} squad={squads[t]} match={match} /></div>)}
             </div>
           </section>
         </>
